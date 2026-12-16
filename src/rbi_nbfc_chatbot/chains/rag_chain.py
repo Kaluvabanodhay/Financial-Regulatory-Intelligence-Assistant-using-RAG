@@ -36,7 +36,7 @@ Answer:"""
 class RAGChain:
     """
     Retrieval-Augmented Generation chain for RBI NBFC chatbot.
-    
+
     This class wraps the LangChain RAG pipeline and provides a clean interface
     for asking questions about RBI regulations.
     """
@@ -51,7 +51,7 @@ class RAGChain:
     ):
         """
         Initialize the RAG chain.
-        
+
         Args:
             model_name: Gemini model name (default: from config)
             temperature: Model temperature (default: from config)
@@ -95,11 +95,11 @@ class RAGChain:
     def ask_question(self, question: str, return_sources: bool = True) -> Dict[str, Any]:
         """
         Ask a question about RBI NBFC regulations.
-        
+
         Args:
             question: The question to ask
             return_sources: Whether to include source documents in response
-        
+
         Returns:
             Dictionary containing:
                 - answer: The generated answer
@@ -135,15 +135,15 @@ class RAGChain:
     def ask(self, question: str) -> str:
         """
         Ask a question and return just the answer text.
-        
+
         Args:
             question: The question to ask
-        
+
         Returns:
             The answer as a string
         """
         response = self.ask_question(question, return_sources=False)
-        return response["answer"]
+        return str(response["answer"])
 
 
 def build_rag_chain(
@@ -155,20 +155,20 @@ def build_rag_chain(
 ) -> RAGChain:
     """
     Build and return a RAG chain instance.
-    
+
     This is a convenience function for creating a RAG chain with default
     or custom configuration.
-    
+
     Args:
         model_name: Gemini model name (default: from config)
         temperature: Model temperature (default: from config)
         k: Number of documents to retrieve (default: from config)
         api_key: Google API key (default: from config)
         prompt_template: Custom prompt template (default: built-in)
-    
+
     Returns:
         RAGChain: Configured RAG chain instance
-    
+
     Example:
         >>> from src.rbi_nbfc_chatbot.chains import build_rag_chain
         >>> rag = build_rag_chain()

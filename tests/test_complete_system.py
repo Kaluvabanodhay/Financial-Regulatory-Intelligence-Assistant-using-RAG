@@ -7,9 +7,14 @@ from pathlib import Path
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+import pytest
 from dotenv import load_dotenv
 
 load_dotenv()
+
+requires_api = pytest.mark.skipif(
+    not os.getenv("GOOGLE_API_KEY"), reason="GOOGLE_API_KEY not configured"
+)
 
 def check_1_environment() -> bool:
     """Check 1: Environment Configuration.
@@ -127,6 +132,7 @@ def check_4_embeddings() -> bool:
         return False
 
 
+@requires_api
 def test_4_embeddings():
     """Test 4: Embeddings Generation"""
     assert check_4_embeddings() is True
@@ -154,6 +160,7 @@ def check_5_retriever() -> bool:
         return False
 
 
+@requires_api
 def test_5_retriever():
     """Test 5: Document Retrieval"""
     assert check_5_retriever() is True
@@ -183,6 +190,7 @@ def check_6_llm() -> bool:
         return False
 
 
+@requires_api
 def test_6_llm():
     """Test 6: LLM Connection"""
     assert check_6_llm() is True
@@ -212,6 +220,7 @@ def check_7_rag_chain() -> bool:
         return False
 
 
+@requires_api
 def test_7_rag_chain():
     """Test 7: Complete RAG Chain"""
     assert check_7_rag_chain() is True

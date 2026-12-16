@@ -1,138 +1,99 @@
-# 🏦 RBI NBFC Chatbot - Intelligent Regulatory Assistant
+# Financial Regulatory Intelligence Assistant using RAG
 
-![CI Status](https://github.com/yxshee/chatbot-langchain/actions/workflows/ci.yml/badge.svg)
-![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)
-![Docker](https://img.shields.io/badge/docker-ready-blue.svg)
-![License](https://img.shields.io/badge/license-MIT-green.svg)
+[![CI](https://github.com/Kaluvabanodhay/Financial-Regulatory-Intelligence-Assistant-using-RAG/actions/workflows/ci.yml/badge.svg)](https://github.com/Kaluvabanodhay/Financial-Regulatory-Intelligence-Assistant-using-RAG/actions/workflows/ci.yml)
 
-> **A sophisticated RAG-powered chatbot** using Google Gemini AI, FAISS vector search, and 716 document chunks from official RBI guidelines.
+A chatbot that answers questions about RBI regulations for NBFCs (Non-Banking Financial Companies). It searches the RBI Master Direction document, finds the relevant sections and uses Google Gemini to write an answer based on them, along with the source excerpts.
 
----
+![Chat screen](chatbot_answer_1768837755881.png)
 
-## 🏗 Architecture
+## Features
 
-```mermaid
-sequenceDiagram
-    participant User
-    participant Streamlit as Web UI
-    participant App as FastAPI/App layer
-    participant RAG as RAG Chain
-    participant VectorDB as FAISS (Vector Store)
-    participant LLM as Google Gemini
+- Answers questions using only the content of the RBI Master Direction
+- Shows the source excerpts and page numbers used for each answer
+- Streamlit web interface, a command line demo and a FastAPI REST API
+- Pre-built FAISS index included, so it works without re-processing the PDF
+- Evaluation with LangSmith using questions from the RBI NBFC FAQ
+- Docker support
 
-    User->>Streamlit: Asks question
-    Streamlit->>App: Sends text
-    App->>RAG: Invokes Chain
-    RAG->>VectorDB: Query similar chunks (Top-4)
-    VectorDB-->>RAG: Returns context
-    RAG->>LLM: Prompt + Context + Question
-    LLM-->>RAG: Generated Answer
-    RAG-->>App: Answer + Source Metadata
-    App-->>Streamlit: Display result
-    Streamlit-->>User: Shows answer & sources
+## How it works
+
+1. The RBI Master Direction PDF is split into chunks of about 1000 characters (200 overlap).
+2. Each chunk is converted to an embedding with Google `text-embedding-004` and stored in a FAISS index.
+3. When a question is asked, the 4 most similar chunks are retrieved.
+4. The question and the retrieved chunks are sent to Gemini 2.5 Flash, which writes the answer.
+5. The answer is shown with the chunks it was based on.
+
+## Tech stack
+
+- Python, LangChain
+- Google Gemini 2.5 Flash and text-embedding-004
+- FAISS for vector search
+- Streamlit, FastAPI
+- LangSmith for evaluation
+- Docker, GitHub Actions
+
+## Project structure
+
+```
+src/rbi_nbfc_chatbot/
+  chains/        RAG chain and retriever
+  utils/         PDF loading, chunking and index building
+  api/           FastAPI server
+  evals/         LangSmith evaluation
+src/evals/       Script to build the evaluation dataset from the RBI FAQ
+streamlit_app.py Web interface
+data/            RBI PDF and the FAISS index
+examples/        CLI, API and FAQ demos
+tests/           Tests
+docs/            More detailed documentation
 ```
 
----
+## Running locally
 
-## 🚀 Quick Start
-
-### Option A: Docker (Recommended)
-
-1. **Build the image**
-   ```bash
-   make docker-build
-   # OR
-   docker build -t rbi-bot .
-   ```
-
-2. **Run the container**
-   ```bash
-   # Ensure .env exists with GOOGLE_API_KEY
-   make docker-run
-   # OR
-   docker run -p 8501:8501 --env-file .env rbi-bot
-   ```
-
-3. **Access**
-   Open [http://localhost:8501](http://localhost:8501)
-
-### Option B: Local Development
-
-1. **Setup**
-   ```bash
-   make install
-   cp .env.example .env  # Add your GOOGLE_API_KEY
-   ```
-
-2. **Run**
-   ```bash
-   make run
-   ```
-
----
-
-## 📋 What This Does
-
-✨ **330-page RBI Master Direction** → **716 smart chunks** → **Accurate answers with citations**
-
-### Interfaces Available
-
-| Interface | Command | Use Case |
-|-----------|---------|----------|
-| **🌐 Web UI** | `make run` | Best for demonstrations |
-| **💬 Interactive CLI** | `python examples/demo_interactive.py` | Quick Q&A sessions |
-| **🔌 REST API** | `python examples/demo_api.py` | Integration, automation |
-
----
-
-## 🛠 Development
-
-This project uses modern Python tooling.
+You need Python 3.10 or newer and a Google Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey).
 
 ```bash
-# Linting (Ruff + Mypy)
-make lint
-
-# Testing (Pytest)
-make test
+git clone https://github.com/Kaluvabanodhay/Financial-Regulatory-Intelligence-Assistant-using-RAG.git
+cd Financial-Regulatory-Intelligence-Assistant-using-RAG
+pip install -r requirements.txt
 ```
 
-### Technical Stack
-
-- **LLM**: Google Gemini 2.5 Flash
-- **Embeddings**: Google text-embedding-004 (768-dim)
-- **Vector DB**: FAISS (716 chunks)
-- **Framework**: LangChain 0.2.16
-- **Container**: Docker Multi-stage Build
-
----
-
-## 📁 Project Structure
+Copy `.env.example` to `.env` and add your key:
 
 ```
-chatbot-langchain/
-├── .github/              # CI/CD Workflows
-├── src/                  # Source code
-│   └── rbi_nbfc_chatbot/
-│       ├── chains/       # RAG pipeline logic
-│       ├── utils/        # Document processing
-│       └── api/          # FastAPI server endpoints
-├── tests/                # Pytest suite
-├── data/                 # Vector store & documents
-├── Dockerfile            # Container definition
-├── Makefile              # Task runner
-└── pyproject.toml        # Tool configuration
+GOOGLE_API_KEY=your_api_key
 ```
 
----
+Start the web app:
 
-## 📈 Performance & Specs
+```bash
+streamlit run streamlit_app.py
+```
 
-- ⚡ **2-5 seconds** per query
-- 🎯 **716 chunks** searchable
-- 🔍 **Top-4** document retrieval
-- 💾 **~600MB** Docker Image size (Optimized)
+Then open http://localhost:8501.
 
----
+Other ways to use it:
 
-**Built with ❤️ using Google Gemini, LangChain, and FAISS**
+- Command line: `python examples/demo_interactive.py`
+- REST API: `python examples/demo_api.py` (docs at http://localhost:8000/docs)
+
+To rebuild the FAISS index from the PDF: `python scripts/rebuild_vectorstore.py`
+
+## Docker
+
+```bash
+docker build -t rbi-bot .
+docker run -p 8501:8501 --env-file .env rbi-bot
+```
+
+## Tests
+
+```bash
+pytest
+```
+
+Tests that call the Gemini API are skipped if `GOOGLE_API_KEY` is not set.
+
+## License
+
+For educational and demonstration purposes.

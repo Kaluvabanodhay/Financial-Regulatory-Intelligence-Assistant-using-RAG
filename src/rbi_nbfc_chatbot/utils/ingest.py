@@ -37,12 +37,12 @@ def build_vector_store(
 ) -> FAISS:
     """
     Build a FAISS vector store from documents.
-    
+
     Args:
         documents: List of document chunks
         api_key: Google API key (default: from config)
         output_path: Path to save the vector store (default: from config)
-    
+
     Returns:
         FAISS vector store instance
     """
@@ -79,18 +79,18 @@ def ingest_documents(
 ) -> FAISS:
     """
     Complete document ingestion pipeline.
-    
+
     Loads PDF, splits into chunks, creates embeddings, and saves vector store.
-    
+
     Args:
         pdf_path: Path to PDF file (default: from config)
         output_path: Path to save vector store (default: from config)
         api_key: Google API key (default: from config)
         force: Force re-ingestion even if vector store exists
-    
+
     Returns:
         FAISS vector store instance
-    
+
     Raises:
         FileNotFoundError: If PDF file doesn't exist
     """

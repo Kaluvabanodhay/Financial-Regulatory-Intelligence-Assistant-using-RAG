@@ -1,7 +1,7 @@
 """Document loading utilities for PDF processing."""
 
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 from langchain.schema import Document
 from langchain.text_splitter import RecursiveCharacterTextSplitter
@@ -10,16 +10,16 @@ from langchain_community.document_loaders import PyPDFLoader
 from ..config import CHUNK_OVERLAP, CHUNK_SIZE, PDF_PATH
 
 
-def load_pdf(pdf_path: str = None) -> List[Document]:
+def load_pdf(pdf_path: Optional[str] = None) -> List[Document]:
     """
     Load a PDF file and extract its content.
-    
+
     Args:
         pdf_path: Path to PDF file (default: from config)
-    
+
     Returns:
         List of Document objects
-    
+
     Raises:
         FileNotFoundError: If PDF file doesn't exist
     """
@@ -29,24 +29,24 @@ def load_pdf(pdf_path: str = None) -> List[Document]:
         raise FileNotFoundError(f"PDF file not found: {pdf_path}")
 
     loader = PyPDFLoader(pdf_path)
-    documents = loader.load()
+    documents: List[Document] = loader.load()
 
     return documents
 
 
 def split_documents(
     documents: List[Document],
-    chunk_size: int = None,
-    chunk_overlap: int = None
+    chunk_size: Optional[int] = None,
+    chunk_overlap: Optional[int] = None
 ) -> List[Document]:
     """
     Split documents into chunks for embedding.
-    
+
     Args:
         documents: List of documents to split
         chunk_size: Size of each chunk (default: from config)
         chunk_overlap: Overlap between chunks (default: from config)
-    
+
     Returns:
         List of chunked documents
     """
@@ -60,6 +60,6 @@ def split_documents(
         separators=["\n\n", "\n", " ", ""]
     )
 
-    chunks = text_splitter.split_documents(documents)
+    chunks: List[Document] = text_splitter.split_documents(documents)
 
     return chunks

@@ -38,15 +38,15 @@ def create_retriever(
 ) -> BaseRetriever:
     """
     Create a FAISS retriever for document search.
-    
+
     Args:
         index_path: Path to FAISS index directory (default: from config)
         k: Number of documents to retrieve (default: from config)
         api_key: Google API key (default: from config)
-    
+
     Returns:
         BaseRetriever: Configured FAISS retriever
-    
+
     Raises:
         FileNotFoundError: If FAISS index doesn't exist
         ValueError: If API key is missing
