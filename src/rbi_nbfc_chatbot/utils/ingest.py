@@ -54,7 +54,7 @@ def build_vector_store(
     # Initialize embeddings
     embeddings = GoogleGenerativeAIEmbeddings(
         model=GOOGLE_EMBEDDING_MODEL,
-        google_api_key=api_key,
+        google_api_key=api_key,  # type: ignore[arg-type]
     )
 
     # Create vector store
@@ -113,7 +113,7 @@ def ingest_documents(
         api_key = api_key or GOOGLE_API_KEY
         embeddings = GoogleGenerativeAIEmbeddings(
             model=GOOGLE_EMBEDDING_MODEL,
-            google_api_key=api_key,
+            google_api_key=api_key,  # type: ignore[arg-type]
         )
         vectorstore = FAISS.load_local(
             output_path,

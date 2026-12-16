@@ -67,7 +67,7 @@ class RAGChain:
         self.api_key = api_key or GOOGLE_API_KEY
         if not self.api_key:
             raise ValueError("Google API key is required. Set GOOGLE_API_KEY in .env file")
-        self.llm = ChatGoogleGenerativeAI(
+        self.llm = ChatGoogleGenerativeAI(  # type: ignore[call-arg]
             model=self.model_name,
             google_api_key=self.api_key,
             temperature=self.temperature,

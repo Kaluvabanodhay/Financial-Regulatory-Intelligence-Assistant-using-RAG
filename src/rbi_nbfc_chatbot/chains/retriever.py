@@ -76,7 +76,7 @@ def create_retriever(
     # Initialize embeddings
     embeddings = GoogleGenerativeAIEmbeddings(
         model=GOOGLE_EMBEDDING_MODEL,
-        google_api_key=api_key,
+        google_api_key=api_key,  # type: ignore[arg-type]
     )
 
     # Load vector store
